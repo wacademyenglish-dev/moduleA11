@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>WOLF LABS | A1 Lesson 1: The First Connection</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-obsidian: #0F172A; /* Slate 900 */
+            --bg-panel: #1E293B; /* Slate 800 */
+            --accent-primary: #0EA5E9; /* Sky 500 */
+            --accent-steel: #94A3B8; /* Slate 400 */
+            --accent-danger: #EF4444; /* Red 500 */
+            --accent-success: #10B981; /* Emerald 500 */
+            --text-main: #F8FAFC; /* Slate 50 */
+        }
+
+        * { box-sizing: border-box; }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #000;
+            color: var(--text-main);
+            overflow: hidden; 
+            margin: 0;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-display { font-family: 'Playfair Display', serif; }
+        .font-code { font-family: 'Fira Code', monospace; }
+
+        /* Translation Toggle - Hidden by default */
+        .hint-pt { 
+            display: none; 
+            color: var(--accent-primary); 
+            font-size: 0.95rem; 
+            font-style: italic; 
+            margin-top: 6px; 
+            opacity: 0.9;
+            font-weight: 400;
+            font-family: 'Inter', sans-serif;
+        }
+        body.show-translations .hint-pt { 
+            display: block; 
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        /* Fixed Dimensions Container (Responsive scaling via JS or CSS) */
+        #lesson-canvas {
+            width: 100vw; 
+            height: 100vh; 
+            background-color: var(--bg-obsidian);
+            display: flex; 
+            flex-direction: column; 
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Glassmorphism Header */
+        .glass-header {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(14, 165, 233, 0.15);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 50;
+            height: 80px;
+            flex-shrink: 0;
+        }
+
+        /* Main Slide Area */
+        #slide-container {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .slide-content {
+            width: 100%;
+            max-width: 1100px;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        /* Bottom Controls */
+        .glass-footer {
+            background: rgba(15, 23, 42, 0.95);
+            border-top: 1px solid rgba(14, 165, 233, 0.15);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 50;
+            height: 80px;
+            flex-shrink: 0;
+        }
+
+        /* Interactive Elements */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary) 0%, #0284C7 100%);
+            color: #fff;
+            font-weight: 700;
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(14, 165, 233, 0.3); }
+        
+        .btn-outline {
+            border: 1px solid var(--accent-primary);
+            color: var(--accent-primary);
+            background: transparent;
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-outline:hover { background: rgba(14, 165, 233, 0.1); }
+
+        /* ID Badge Scanner */
+        .badge-card {
+            background: #ffffff;
+            color: #0F172A;
+            border-radius: 12px;
+            padding: 2rem;
+            width: 320px;
+            margin: 0 auto;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            position: relative;
+            overflow: hidden;
+            border-top: 8px solid var(--accent-primary);
+        }
+        .badge-photo {
+            width: 100px; height: 100px;
+            background: #E2E8F0;
+            border-radius: 50%;
+            margin: 0 auto 1.5rem auto;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 3rem; color: #94A3B8;
+        }
+        .scanner-line {
+            position: absolute; top: 0; left: 0; width: 100%; height: 4px;
+            background: var(--accent-success);
+            box-shadow: 0 0 15px var(--accent-success);
+            animation: scan 2s infinite linear;
+            display: none;
+        }
+        @keyframes scan { 0% { top: 0; } 50% { top: 100%; } 100% { top: 0; } }
+
+        /* Lobby Simulator */
+        .chat-bubble-colleague {
+            background: var(--bg-panel);
+            border-left: 4px solid var(--accent-primary);
+            padding: 1.5rem;
+            border-radius: 0 12px 12px 12px;
+            margin-bottom: 2rem;
+            max-width: 80%;
+            color: white;
+            font-size: 1.2rem;
+        }
+        
+        .puzzle-option {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(14, 165, 233, 0.4);
+            color: var(--text-main);
+            padding: 1rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .puzzle-option:hover { background: rgba(14, 165, 233, 0.1); }
+        .puzzle-option.selected { border-color: var(--accent-primary); background: rgba(14, 165, 233, 0.15); }
+        .puzzle-option.correct { border-color: var(--accent-success); color: var(--accent-success); background: rgba(16, 185, 129, 0.1); }
+        .puzzle-option.wrong { border-color: var(--accent-danger); color: var(--accent-danger); background: rgba(239, 68, 68, 0.1); }
+
+        /* Discussion Options */
+        .discussion-option {
+            transition: all 0.3s ease;
+        }
+        .discussion-option.selected {
+            border-color: var(--accent-primary) !important;
+            background-color: rgba(14, 165, 233, 0.1) !important;
+        }
+
+        /* Discussion Prompts */
+        .prompt-box {
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.05) 0%, rgba(30, 41, 59, 0.4) 100%);
+            border-left: 4px solid var(--accent-primary);
+            padding: 1.5rem 2rem;
+            margin-top: 2rem;
+        }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Whiteboard Overlay */
+        #whiteboard-layer {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 40;
+        }
+        .wb-text {
+            position: absolute; color: var(--wb-color, #E0E0E0); font-family: 'Inter', sans-serif;
+            font-size: 1.5rem; font-weight: bold; text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+            pointer-events: auto; cursor: default; white-space: pre-wrap;
+        }
+        .wb-text.eraser-mode { cursor: pointer; }
+        .wb-text.eraser-mode:hover { text-decoration: line-through; color: var(--accent-danger) !important; }
+        .wb-input {
+            position: absolute; background: rgba(15,23,42,0.9); color: #fff; border: 1px solid var(--accent-primary);
+            font-family: 'Inter', sans-serif; font-size: 1.5rem; font-weight: bold; padding: 5px; outline: none;
+            pointer-events: auto; min-width: 100px;
+        }
+        
+        #wb-toolbar {
+            position: absolute; top: 80px; left: 50%; transform: translateX(-50%);
+            background: var(--bg-panel); border: 1px solid rgba(14, 165, 233, 0.3); border-radius: 8px;
+            padding: 10px; display: none; gap: 10px; z-index: 100; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            pointer-events: auto;
+        }
+        .wb-tool-btn {
+            width: 40px; height: 40px; border-radius: 4px; border: none; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+            background: rgba(255,255,255,0.05); color: #fff; transition: all 0.2s;
+        }
+        .wb-tool-btn:hover, .wb-tool-btn.active { background: rgba(14, 165, 233, 0.2); color: var(--accent-primary); }
+
+        /* Agenda Drawer */
+        #agenda-drawer {
+            position: fixed; right: -350px; top: 0; width: 350px; height: 100%;
+            background: var(--bg-panel); border-left: 1px solid rgba(14, 165, 233, 0.2);
+            transition: right 0.3s ease; z-index: 100; padding: 2rem; overflow-y: auto;
+        }
+        #agenda-drawer.open { right: 0; }
+        .agenda-item {
+            padding: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer;
+            color: var(--accent-steel); font-size: 0.9rem; transition: all 0.2s;
+        }
+        .agenda-item:hover { color: var(--accent-primary); padding-left: 1.5rem; }
+        .agenda-item.active { color: var(--accent-primary); font-weight: bold; border-left: 3px solid var(--accent-primary); }
+    </style>
+</head>
+<body>
+
+<div id="lesson-canvas">
+    
+    <!-- Whiteboard Tools -->
+    <div id="wb-toolbar">
+        <button class="wb-tool-btn active" onclick="setWbColor('#F8FAFC', this)"><i class="fas fa-font" style="color:#F8FAFC"></i></button>
+        <button class="wb-tool-btn" onclick="setWbColor('#0EA5E9', this)"><i class="fas fa-font" style="color:#0EA5E9"></i></button>
+        <button class="wb-tool-btn" onclick="setWbColor('#10B981', this)"><i class="fas fa-font" style="color:#10B981"></i></button>
+        <button class="wb-tool-btn" onclick="setWbColor('#EF4444', this)"><i class="fas fa-font" style="color:#EF4444"></i></button>
+        <div style="width: 1px; background: rgba(255,255,255,0.1); margin: 0 5px;"></div>
+        <button class="wb-tool-btn" id="wb-eraser-btn" onclick="toggleWbEraser(this)"><i class="fas fa-eraser"></i></button>
+        <button class="wb-tool-btn" onclick="clearWhiteboard()"><i class="fas fa-trash"></i></button>
+    </div>
+    
+    <!-- Interactive Layer -->
+    <div id="whiteboard-layer" onclick="handleWbClick(event)"></div>
+
+    <!-- Header -->
+    <header class="glass-header">
+        <div class="flex items-center gap-4">
+            <i class="fas fa-briefcase text-2xl text-[var(--accent-primary)]"></i>
+            <div>
+                <h1 class="font-display font-bold text-xl tracking-wide uppercase">The First Connection</h1>
+                <p class="font-code text-xs text-[var(--accent-primary)] tracking-widest">A1.01 // VERB TO BE</p>
+            </div>
+        </div>
+        <div class="flex gap-4">
+            <button id="translate-btn" onclick="toggleTranslation()" class="w-10 h-10 rounded bg-[var(--accent-primary)] hover:bg-sky-400 text-white transition-colors flex items-center justify-center shadow-lg" title="Toggle Portuguese Translation">
+                <i class="fas fa-globe"></i>
+            </button>
+            <button onclick="toggleBoard()" class="w-10 h-10 rounded bg-white/5 hover:bg-[var(--accent-primary)] hover:text-white text-gray-300 transition-colors flex items-center justify-center" title="Text Whiteboard">
+                <i class="fas fa-pen-nib"></i>
+            </button>
+            <button onclick="toggleAgenda()" class="w-10 h-10 rounded bg-white/5 hover:bg-white/10 text-gray-300 transition-colors flex items-center justify-center" title="Agenda">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Content Area -->
+    <main id="slide-container"></main>
+
+    <!-- Footer -->
+    <footer class="glass-footer">
+        <div class="flex items-center gap-6">
+            <span id="slide-counter" class="font-code text-sm font-bold text-[var(--accent-steel)]">01 / 25</span>
+            <div class="w-48 h-1 bg-white/10 rounded overflow-hidden">
+                <div id="progress-bar" class="h-full bg-[var(--accent-primary)] transition-all duration-300" style="width: 4%"></div>
+            </div>
+        </div>
+        <div class="flex gap-4">
+            <button onclick="prevSlide()" class="btn-outline"><i class="fas fa-arrow-left mr-2"></i> Back</button>
+            <button onclick="nextSlide()" class="btn-primary">Next <i class="fas fa-arrow-right ml-2"></i></button>
+            <button onclick="toggleFullscreen()" class="w-12 h-12 ml-4 rounded bg-white/5 hover:bg-white/10 text-gray-300 flex items-center justify-center transition-colors" title="Fullscreen">
+                <i class="fas fa-expand"></i>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Agenda Drawer -->
+    <div id="agenda-drawer">
+        <div class="flex justify-between items-center mb-8 border-b border-white/10 pb-4">
+            <h3 class="font-display font-bold text-xl text-white">Survival Agenda</h3>
+            <button onclick="toggleAgenda()" class="text-gray-400 hover:text-white"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="agenda-list" class="flex flex-col"></div>
+    </div>
+</div>
+
+<script>
+    // --- LESSON DATA (25 SLIDES - A1 LEVEL) ---
+    const lessonData = [
+        {
+            type: 'title',
+            title: "The First Connection",
+            subtitle: "A1.01 | Introductions & Verb To Be",
+            desc: "Welcome to your first day! To survive in the office, you need the basics: Who you are, what you do, and your team. <div class='hint-pt'>Bem-vindo ao seu primeiro dia! Para sobreviver no escritório, você precisa do básico: Quem você é, o que faz e sua equipe.</div>",
+            icon: "fa-briefcase"
+        },
+        {
+            type: 'concept',
+            title: "First Impressions",
+            content: `
+                <div class="grid grid-cols-2 gap-8 items-center">
+                    <div>
+                        <p class="text-lg text-[var(--accent-steel)] mb-6">You have 7 seconds to make a good first impression. <div class="hint-pt">Você tem 7 segundos para causar uma boa primeira impressão.</div></p>
+                        <ul class="space-y-4 font-inter text-gray-300">
+                            <li><i class="fas fa-id-card text-[var(--accent-primary)] mr-2"></i> <strong>Identity:</strong> Say your name clearly. <div class="hint-pt">Identidade: Diga seu nome com clareza.</div></li>
+                            <li><i class="fas fa-sitemap text-[var(--accent-success)] mr-2"></i> <strong>Role:</strong> Explain your job. <div class="hint-pt">Cargo: Explique o seu trabalho.</div></li>
+                            <li><i class="fas fa-users text-[var(--accent-steel)] mr-2"></i> <strong>Colleagues:</strong> Know your team. <div class="hint-pt">Colegas: Conheça sua equipe.</div></li>
+                        </ul>
+                    </div>
+                    <div class="bg-[var(--bg-panel)] p-6 rounded border border-[var(--accent-primary)]/20 shadow-2xl text-center">
+                        <i class="fas fa-building text-6xl text-[var(--accent-primary)] mb-4"></i>
+                        <h4 class="font-display font-bold text-xl text-white mb-2">The Base</h4>
+                        <p class="text-gray-300">The Verb "To Be". <div class="hint-pt">O Verbo "To Be" (Ser/Estar).</div></p>
+                    </div>
+                </div>
+            `,
+            prompt: "PERSONAL: Do you remember your first day at your company? How did you introduce yourself? <div class='hint-pt'>Você se lembra do seu primeiro dia na empresa? Como se apresentou?</div>"
+        },
+        {
+            type: 'bDiscussion',
+            title: "THE WARM-UP",
+            dilemma: "You are at a global conference. A CEO says: 'Hi, who are you?'. What is your biggest fear? <div class='hint-pt'>Você está em uma conferência global. Um CEO pergunta: 'Oi, quem é você?'. Qual é o seu maior medo?</div>",
+            options: [
+                { text: "I will forget my vocabulary. <div class='hint-pt mt-1 text-sm'>Vou esquecer meu vocabulário.</div>", icon: "fa-brain" },
+                { text: "My accent will be bad. <div class='hint-pt mt-1 text-sm'>Meu sotaque será ruim.</div>", icon: "fa-microphone-slash" },
+                { text: "I will make a grammar mistake. <div class='hint-pt mt-1 text-sm'>Vou cometer um erro de gramática.</div>", icon: "fa-times-circle" }
+            ],
+            speakingStarters: [
+                "My biggest fear is...",
+                "I am afraid of..."
+            ],
+            prompt: "TEACHER: Discuss why professionals fear basic English mistakes. <div class='hint-pt'>PROFESSOR: Discuta por que profissionais temem erros básicos de inglês.</div>"
+        },
+        {
+            type: 'concept',
+            title: "I am",
+            content: `
+                <div class="space-y-6">
+                    <p class="text-xl leading-relaxed text-gray-300">We use "To Be" for identity. Let's start with <strong>You</strong>. <div class="hint-pt">Usamos "To Be" para identidade. Vamos começar com Você.</div></p>
+                    
+                    <div class="p-6 bg-[var(--bg-panel)] border border-[var(--accent-primary)]/30 rounded max-w-2xl mx-auto text-center">
+                        <h4 class="text-[var(--accent-primary)] font-bold mb-4 uppercase tracking-widest text-3xl">I am</h4>
+                        <div class="hint-pt mb-4 mt-0">Eu sou / Eu estou</div>
+                        <p class="text-gray-200 text-xl mb-4">"<strong>I am</strong> the new manager." <div class="hint-pt">Eu sou o novo gerente.</div></p>
+                        <p class="text-gray-200 text-xl">"<strong>I am</strong> in the meeting." <div class="hint-pt">Eu estou na reunião.</div></p>
+                        <div class="border-t border-gray-700 mt-6 pt-4">
+                            <p class="text-sm text-[var(--accent-steel)]">Short form (Contração): <strong>I'm</strong></p>
+                        </div>
+                    </div>
+                </div>
+            `
+        },
+        {
+            type: 'bBadge',
+            title: "ID BADGE SCANNER",
+            scenario: "Security checkpoint. Complete your ID Badge.",
+            name: "Your Name",
+            role: "Developer",
+            missingText: "\"Hello, ___ the new Developer.\"",
+            options: [
+                { word: "I is", correct: false, explain: "Incorrect. 'Is' is for he/she/it. <div class='hint-pt mt-2'>Incorreto. 'Is' é para he/she/it.</div>" },
+                { word: "I am", correct: true, explain: "Correct! 'I am' is used for you. <div class='hint-pt mt-2'>Correto! 'I am' é usado para você.</div>" },
+                { word: "I are", correct: false, explain: "Incorrect. 'Are' is for plural. <div class='hint-pt mt-2'>Incorreto. 'Are' é para o plural.</div>" }
+            ],
+            prompt: "PRACTICE: Introduce yourself to the teacher: 'I am [Name] and I am [Job Title].' <div class='hint-pt'>PRÁTICA: Apresente-se ao professor.</div>"
+        },
+        {
+            type: 'concept',
+            title: "You are",
+            content: `
+                <div class="space-y-6">
+                    <p class="text-xl leading-relaxed text-gray-300">When you talk directly to someone, use <strong>You are</strong>. <div class="hint-pt">Quando você fala diretamente com alguém, use "You are".</div></p>
+                    
+                    <div class="p-6 bg-[var(--bg-panel)] border border-[var(--accent-success)]/30 rounded max-w-2xl mx-auto text-center">
+                        <h4 class="text-[var(--accent-success)] font-bold mb-4 uppercase tracking-widest text-3xl">You are</h4>
+                        <div class="hint-pt mb-4 mt-0">Você é / Você está</div>
+                        <p class="text-gray-200 text-xl mb-4">"<strong>You are</strong> the CEO." <div class="hint-pt">Você é o CEO.</div></p>
+                        <p class="text-gray-200 text-xl">"<strong>You are</strong> late." <div class="hint-pt">Você está atrasado.</div></p>
+                        <div class="border-t border-gray-700 mt-6 pt-4">
+                            <p class="text-sm text-[var(--accent-steel)]">Short form (Contração): <strong>You're</strong></p>
+                        </div>
+                    </div>
+                </div>
+            `
+        },
+        {
+            type: 'bBadge',
+            title: "ID BADGE SCANNER",
+            scenario: "You are speaking to a client.",
+            name: "Mr. Smith",
+            role: "Client",
+            missingText: "\"Welcome! ___ our biggest client.\"",
+            options: [
+                { word: "You is", correct: false, explain: "'Is' cannot be used with 'You'. <div class='hint-pt mt-2'>'Is' não pode ser usado com 'You'.</div>" },
+                { word: "You am", correct: false, explain: "'Am' is only for 'I'. <div class='hint-pt mt-2'>'Am' é apenas para 'I'.</div>" },
+                { word: "You are", correct: true, explain: "Correct! Use 'You are' for the person you talk to. <div class='hint-pt mt-2'>Correto! Use 'You are' para a pessoa com quem você fala.</div>" }
+            ]
+        },
+        {
+            type: 'bDiscussion',
+            title: "WHERE DO YOU STAND",
+            dilemma: "In English, we use 'You' for everyone. There is no formal 'Senhor/Senhora'. Does this make business easier or harder? <div class='hint-pt'>Em inglês, usamos 'You' para todos. Não há 'Senhor/Senhora' formal. Isso torna os negócios mais fáceis ou mais difíceis?</div>",
+            options: [
+                { text: "It is easier. Everyone is equal. <div class='hint-pt mt-1 text-sm'>É mais fácil. Todos são iguais.</div>", icon: "fa-check" },
+                { text: "It is harder. It feels disrespectful. <div class='hint-pt mt-1 text-sm'>É mais difícil. Parece desrespeitoso.</div>", icon: "fa-times" }
+            ],
+            speakingStarters: [
+                "I think it is easier because...",
+                "In my opinion, it is harder because..."
+            ],
+            prompt: "PERSONAL: How do titles work in your country? <div class='hint-pt'>PESSOAL: Como funcionam os pronomes de tratamento no seu país?</div>"
+        },
+        {
+            type: 'concept',
+            title: "He is / She is",
+            content: `
+                <div class="space-y-6">
+                    <p class="text-lg text-gray-300 mb-4">When introducing colleagues, use <strong>He is</strong> or <strong>She is</strong>. <div class="hint-pt">Para apresentar colegas, use He is ou She is.</div></p>
+                    
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="bg-[var(--bg-panel)] p-6 rounded border-l-4 border-[var(--accent-primary)]">
+                            <h3 class="text-2xl font-bold text-white mb-2">He is</h3>
+                            <div class="hint-pt mb-4 mt-0">Ele é / Ele está</div>
+                            <p class="text-[var(--accent-steel)] mb-4">For a man. <div class="hint-pt mt-1">Para um homem.</div></p>
+                            <p class="text-white text-lg">"This is John. <span class="text-[var(--accent-primary)] font-bold">He is</span> the director."</p>
+                        </div>
+                        <div class="bg-[var(--bg-panel)] p-6 rounded border-l-4 border-[var(--accent-success)]">
+                            <h3 class="text-2xl font-bold text-white mb-2">She is</h3>
+                            <div class="hint-pt mb-4 mt-0">Ela é / Ela está</div>
+                            <p class="text-[var(--accent-steel)] mb-4">For a woman. <div class="hint-pt mt-1">Para uma mulher.</div></p>
+                            <p class="text-white text-lg">"Meet Sarah. <span class="text-[var(--accent-success)] font-bold">She is</span> in Sales."</p>
+                        </div>
+                    </div>
+                </div>
+            `
+        },
+        {
+            type: 'bBadge',
+            title: "ID BADGE SCANNER",
+            scenario: "Introduce Sarah to the team.",
+            name: "Sarah Jenkins",
+            role: "Marketing Director",
+            missingText: "\"This is Sarah. ___ the new Director.\"",
+            options: [
+                { word: "She is", correct: true, explain: "Correct! We use 'She is' for a woman. <div class='hint-pt mt-2'>Correto! Usamos 'She is' para uma mulher.</div>" },
+                { word: "Her is", correct: false, explain: "'Her' is not a subject. <div class='hint-pt mt-2'>'Her' não é um sujeito.</div>" },
+                { word: "She are", correct: false, explain: "'Are' is plural. <div class='hint-pt mt-2'>'Are' é plural.</div>" }
+            ]
+        },
+        {
+            type: 'concept',
+            title: "It is",
+            content: `
+                <div class="space-y-6">
+                    <p class="text-xl leading-relaxed text-gray-300">Objects and companies need a subject in English. Use <strong>It is</strong>. <div class="hint-pt">Objetos e empresas precisam de sujeito em inglês. Use "It is".</div></p>
+                    
+                    <div class="p-6 bg-[var(--bg-panel)] border border-[var(--accent-steel)]/30 rounded max-w-2xl mx-auto">
+                        <h4 class="text-white font-bold mb-4 uppercase tracking-widest text-2xl text-center">It is</h4>
+                        <div class="hint-pt mb-4 mt-0 text-center">Isso é / Isso está</div>
+                        <p class="text-gray-200 text-xl mb-4 text-center">"Look at our software. <strong>It is</strong> very fast." <div class="hint-pt text-center">Veja nosso software. (Ele) é muito rápido.</div></p>
+                        <p class="text-gray-200 text-xl text-center">"The company? <strong>It is</strong> in New York." <div class="hint-pt text-center">A empresa? (Ela) fica em NY.</div></p>
+                    </div>
+                </div>
+            `,
+            prompt: "TEACHER: Explain why we cannot just say 'Is fast' like in Portuguese. <div class='hint-pt'>PROFESSOR: Explique por que não podemos apenas dizer 'Is fast' como no português.</div>"
+        },
+        {
+            type: 'bBadge',
+            title: "ID BADGE SCANNER",
+            scenario: "A client asks about a new AI tool.",
+            name: "AI Server",
+            role: "System",
+            missingText: "\"This is the new system. ___ very fast.\"",
+            options: [
+                { word: "He is", correct: false, explain: "We don't use 'He' for objects. <div class='hint-pt mt-2'>Não usamos 'He' para objetos.</div>" },
+                { word: "It is", correct: true, explain: "Correct! 'It' is used for things. <div class='hint-pt mt-2'>Correto! 'It' é usado para coisas.</div>" },
+                { word: "Is", correct: false, explain: "You must always include the subject (It). <div class='hint-pt mt-2'>Você deve sempre incluir o sujeito (It).</div>" }
+            ]
+        },
+        {
+            type: 'concept',
+            title: "Corporate Departments",
+            content: `
+                <div class="space-y-6">
+                    <p class="text-xl leading-relaxed text-gray-300">To explain your job, you need Department vocabulary. <div class="hint-pt">Para explicar seu trabalho, você precisa de vocabulário de setores.</div></p>
+                    
+                    <div class="grid grid-cols-2 gap-4 mt-4 text-center">
+                        <div class="p-4 bg-[var(--bg-panel)] rounded border border-gray-700">
+                            <i class="fas fa-handshake text-3xl text-[var(--accent-primary)] mb-2"></i>
+                            <h4 class="text-white font-bold">Sales</h4>
+                            <div class="hint-pt">Vendas</div>
+                        </div>
+                        <div class="p-4 bg-[var(--bg-panel)] rounded border border-gray-700">
+                            <i class="fas fa-bullhorn text-3xl text-[var(--accent-primary)] mb-2"></i>
+                            <h4 class="text-white font-bold">Marketing</h4>
+                            <div class="hint-pt">Marketing</div>
+                        </div>
+                        <div class="p-4 bg-[var(--bg-panel)] rounded border border-gray-700">
+                            <i class="fas fa-laptop-code text-3xl text-[var(--accent-primary)] mb-2"></i>
+                            <h4 class="text-white font-bold">IT (Information Tech)</h4>
+                            <div class="hint-pt">T.I.</div>
+                        </div>
+                        <div class="p-4 bg-[var(--bg-panel)] rounded border border-gray-700">
+                            <i class="fas fa-users text-3xl text-[var(--accent-primary)] mb-2"></i>
+                            <h4 class="text-white font-bold">HR (Human Resources)</h4>
+                            <div class="hint-pt">R.H.</div>
+                        </div>
+                    </div>
+                </div>
+            `
+        },
+        {
+            type: 'bLobby',
+            title: "THE LOBBY SIMULATOR",
+            scenario: "You meet someone in the elevator.",
+            colleague: "Hi! I'm Paul. What department are you in?",
+            options: [
+                { word: "I am in HR.", correct: true, explain: "Perfect use of 'I am' + 'in' + department. <div class='hint-pt mt-2'>Uso perfeito.</div>" },
+                { word: "I work Sales.", correct: false, explain: "You need 'in' (I work in Sales). <div class='hint-pt mt-2'>Você precisa da palavra 'in'.</div>" },
+                { word: "I am HR.", correct: false, explain: "You are a person, not a department. <div class='hint-pt mt-2'>Você é uma pessoa, não um departamento.</div>" }
+            ],
+            prompt: "WHERE DO YOU STAND: Which department is the most important for a company? <div class='hint-pt'>OPINIÃO: Qual departamento é o mais importante para uma empresa?</div>"
+        },
+        {
+            type: 'concept',
+            title: "Plurals: We / They",
+            content: `
+                <div class="space-y-6">
+                    <p class="text-lg text-gray-300 mb-4">When talking about teams, use plural. Plurals always use <strong>ARE</strong>. <div class="hint-pt">Ao falar de equipes, use o plural. O plural sempre usa ARE.</div></p>
+                    
+                    <div class="bg-[var(--bg-panel)] p-6 rounded border-l-4 border-[var(--accent-success)] mb-4">
+                        <h3 class="text-2xl font-bold text-white mb-2">We are</h3>
+                        <div class="hint-pt mb-4 mt-0">Nós somos / Nós estamos</div>
+                        <p class="text-white text-lg">"<span class="text-[var(--accent-success)] font-bold">We are</span> the sales team. <span class="text-[var(--accent-success)] font-bold">We are</span> ready."</p>
+                    </div>
+                    
+                    <div class="bg-[var(--bg-panel)] p-6 rounded border-l-4 border-[var(--accent-success)]">
+                        <h3 class="text-2xl font-bold text-white mb-2">They are</h3>
+                        <div class="hint-pt mb-4 mt-0">Eles são / Eles estão</div>
+                        <p class="text-white text-lg">"Look at the developers. <span class="text-[var(--accent-success)] font-bold">They are</span> very busy."</p>
+                    </div>
+                </div>
+            `
+        },
+        {
+            type: 'bBadge',
+            title: "ID BADGE SCANNER",
+            scenario: "Point to the Executive Board members.",
+            name: "Board of Directors",
+            role: "Executives",
+            missingText: "\"Don't interrupt them. ___ the executives.\"",
+            options: [
+                { word: "They is", correct: false, explain: "Plurals cannot use 'is'. <div class='hint-pt mt-2'>Plurais não podem usar 'is'.</div>" },
+                { word: "We are", correct: false, explain: "You are talking about 'them', not you. <div class='hint-pt mt-2'>Você está falando deles, não de você.</div>" },
+                { word: "They are", correct: true, explain: "Correct! 'They are' is for plural third parties. <div class='hint-pt mt-2'>Correto! 'They are' é para o plural (eles).</div>" }
+            ]
+        },
+        {
+            type: 'concept',
+            title: "The Negative (Not)",
+            content: `
+                <div class="space-y-6">
+                    <p class="text-xl leading-relaxed text-gray-300">To say "no", simply add <strong>NOT</strong> after the verb To Be. <div class="hint-pt">Para negar, basta adicionar NOT depois do verbo.</div></p>
+                    
+                    <div class="bg-red-900/20 p-6 rounded border border-red-500/30 text-center">
+                        <p class="text-2xl text-white mb-4">I am <strong class="text-[var(--accent-danger)]">NOT</strong></p>
+                        <p class="text-2xl text-white mb-4">He is <strong class="text-[var(--accent-danger)]">NOT</strong> (He isn't)</p>
+                        <p class="text-2xl text-white">We are <strong class="text-[var(--accent-danger)]">NOT</strong> (We aren't)</p>
+                    </div>
+
+                    <p class="text-[var(--accent-steel)] text-center text-sm mt-4">Never use "I don't am". <div class="hint-pt text-center mt-1">Nunca use "don't" com o verbo To Be.</div></p>
+                </div>
+            `
+        },
+        {
+            type: 'bLobby',
+            title: "THE LOBBY SIMULATOR",
+            scenario: "A delivery driver thinks you are the CEO.",
+            colleague: "Excuse me, Mr. CEO, please sign this contract.",
+            options: [
+                { word: "I not the CEO.", correct: false, explain: "You forgot the verb 'am'. <div class='hint-pt mt-2'>Você esqueceu o verbo 'am'.</div>" },
+                { word: "I don't am the CEO.", correct: false, explain: "Never use 'don't' with the verb 'To Be'. <div class='hint-pt mt-2'>Nunca use 'don't' com To Be.</div>" },
+                { word: "I am not the CEO.", correct: true, explain: "Perfect, clear correction. <div class='hint-pt mt-2'>Correção perfeita e clara.</div>" }
+            ],
+            prompt: "DILEMMA: A client calls you by the wrong name. Do you correct them? <div class='hint-pt'>DILEMA: Um cliente te chama pelo nome errado. Você o corrige?</div>"
+        },
+        {
+            type: 'concept',
+            title: "Asking Questions (Inversion)",
+            content: `
+                <div class="space-y-6">
+                    <p class="text-xl leading-relaxed text-gray-300">To ask a question, you must <strong>invert</strong> the verb and the person. <div class="hint-pt">Para perguntar, você deve inverter o verbo e a pessoa.</div></p>
+                    
+                    <div class="grid grid-cols-2 gap-4 mt-6">
+                        <div class="p-4 bg-[var(--bg-panel)] rounded border border-[var(--accent-steel)]/30">
+                            <h4 class="text-[var(--accent-steel)] font-bold mb-2">Portuguese Style</h4>
+                            <p class="text-gray-400">"You are the manager?" <i class="fas fa-times text-red-500 ml-2"></i></p>
+                            <p class="text-gray-400">"She is from Sales?" <i class="fas fa-times text-red-500 ml-2"></i></p>
+                        </div>
+                        <div class="p-4 bg-[var(--bg-panel)] rounded border border-[var(--accent-primary)]">
+                            <h4 class="text-[var(--accent-primary)] font-bold mb-2">Question Inversion</h4>
+                            <p class="text-white font-bold">"<span class="text-[var(--accent-primary)]">Are you</span> the manager?" <i class="fas fa-check text-green-500 ml-2"></i></p>
+                            <p class="text-white font-bold">"<span class="text-[var(--accent-primary)]">Is she</span> from Sales?" <i class="fas fa-check text-green-500 ml-2"></i></p>
+                        </div>
+                    </div>
+                </div>
+            `,
+            prompt: "PRACTICE: Ask the teacher if he/she is tired today. <div class='hint-pt'>PRÁTICA: Pergunte ao professor se ele(a) está cansado(a) hoje.</div>"
+        },
+        {
+            type: 'bLobby',
+            title: "THE LOBBY SIMULATOR",
+            scenario: "You need to find out if the person is the receptionist.",
+            colleague: "Can I help you?",
+            options: [
+                { word: "You are the receptionist?", correct: false, explain: "This is Portuguese structure. You must invert. <div class='hint-pt mt-2'>Estrutura em português. Você deve inverter.</div>" },
+                { word: "Are you the receptionist?", correct: true, explain: "Correct! The verb 'Are' moves to the front. <div class='hint-pt mt-2'>Correto! O verbo vai para a frente.</div>" },
+                { word: "Is you the receptionist?", correct: false, explain: "'Is' cannot be used with 'You'. <div class='hint-pt mt-2'>'Is' não se usa com 'You'.</div>" }
+            ]
+        },
+        {
+            type: 'concept',
+            title: "Short Answers",
+            content: `
+                <div class="space-y-6">
+                    <p class="text-lg text-gray-300 mb-4">In business, time is money. Answer quickly using <strong>Short Answers</strong>. <div class="hint-pt">Nos negócios, tempo é dinheiro. Responda rápido usando Short Answers.</div></p>
+                    
+                    <div class="bg-[var(--bg-panel)] p-6 rounded border-l-4 border-[var(--accent-primary)] mb-4">
+                        <p class="text-[var(--accent-steel)] italic mb-2">Question: "Are you the new developer?"</p>
+                        <p class="text-white text-lg"><i class="fas fa-check text-green-500 mr-2"></i> "Yes, <span class="text-[var(--accent-primary)] font-bold">I am</span>."</p>
+                        <p class="text-white text-lg"><i class="fas fa-times text-red-500 mr-2"></i> "No, <span class="text-[var(--accent-danger)] font-bold">I am not</span>."</p>
+                    </div>
+
+                    <div class="bg-[var(--bg-panel)] p-6 rounded border-l-4 border-[var(--accent-primary)]">
+                        <p class="text-[var(--accent-steel)] italic mb-2">Question: "Is he the manager?"</p>
+                        <p class="text-white text-lg"><i class="fas fa-check text-green-500 mr-2"></i> "Yes, <span class="text-[var(--accent-primary)] font-bold">he is</span>."</p>
+                        <p class="text-white text-lg"><i class="fas fa-times text-red-500 mr-2"></i> "No, <span class="text-[var(--accent-danger)] font-bold">he isn't</span>."</p>
+                    </div>
+                </div>
+            `
+        },
+        {
+            type: 'bLobby',
+            title: "THE LOBBY SIMULATOR",
+            scenario: "Security checks your credentials.",
+            colleague: "Excuse me, are you on the guest list?",
+            options: [
+                { word: "Yes, I am.", correct: true, explain: "Perfect short answer. <div class='hint-pt mt-2'>Resposta curta perfeita.</div>" },
+                { word: "Yes, I'm.", correct: false, explain: "You cannot use 'I'm' at the end of a positive answer. <div class='hint-pt mt-2'>Você não pode usar contração no final de resposta positiva.</div>" },
+                { word: "Yes, I do.", correct: false, explain: "The question used 'Are', so the answer must use 'Am'. <div class='hint-pt mt-2'>A pergunta usou 'Are', a resposta deve usar 'Am'.</div>" }
+            ]
+        },
+        {
+            type: 'concept',
+            title: "Job Titles: A vs An",
+            content: `
+                <div class="space-y-6">
+                    <p class="text-xl leading-relaxed text-gray-300">In English, you MUST use an article before a job: "I am <strong class="text-[var(--accent-primary)]">A</strong> manager". <div class="hint-pt">Em inglês, você DEVE usar um artigo antes da profissão.</div></p>
+                    
+                    <div class="grid grid-cols-2 gap-4 mt-6">
+                        <div class="p-6 bg-[var(--bg-panel)] rounded border border-[var(--accent-steel)]/30">
+                            <h4 class="text-white font-bold mb-2 text-2xl">Use 'A'</h4>
+                            <p class="text-[var(--accent-steel)] mb-4">Before consonants. <div class="hint-pt mt-1">Antes de consoantes.</div></p>
+                            <p class="text-gray-300">"I am <strong>a</strong> <span class="text-[var(--accent-primary)]">M</span>anager."</p>
+                        </div>
+                        <div class="p-6 bg-[var(--bg-panel)] rounded border border-[var(--accent-steel)]/30">
+                            <h4 class="text-white font-bold mb-2 text-2xl">Use 'AN'</h4>
+                            <p class="text-[var(--accent-steel)] mb-4">Before vowels. <div class="hint-pt mt-1">Antes de vogais.</div></p>
+                            <p class="text-gray-300">"He is <strong>an</strong> <span class="text-[var(--accent-success)]">A</span>ssistant."</p>
+                        </div>
+                    </div>
+                </div>
+            `,
+            prompt: "PRACTICE: Say your real job title using 'I am a/an...' <div class='hint-pt'>PRÁTICA: Diga o seu cargo real usando 'I am a/an...'.</div>"
+        },
+        {
+            type: 'concept',
+            title: "The Elevator Pitch Prep",
+            content: `
+                <div class="text-center space-y-6">
+                    <i class="fas fa-stopwatch text-6xl text-[var(--accent-primary)] mb-4"></i>
+                    <h2 class="text-3xl font-display font-bold text-white uppercase tracking-widest">The 60-Second Pitch</h2>
+                    <p class="text-xl text-gray-300 max-w-2xl mx-auto">You step into the elevator with the CEO. You have 60 seconds to introduce yourself. <div class="hint-pt text-center">Você entra no elevador com o CEO. Tem 60 segundos para se apresentar.</div></p>
+                    
+                    <div class="bg-[var(--bg-panel)] p-6 rounded text-left inline-block mt-8 border border-white/10">
+                        <h4 class="text-[var(--accent-primary)] font-bold mb-4 uppercase text-sm"><i class="fas fa-list-check mr-2"></i> The Structure</h4>
+                        <ul class="text-gray-300 space-y-2">
+                            <li><strong>1. Greeting:</strong> "Hello, good morning."</li>
+                            <li><strong>2. Identity:</strong> "I am [Name]."</li>
+                            <li><strong>3. Role:</strong> "I am a [Job Title] in the [Dept] department."</li>
+                            <li><strong>4. Courtesy:</strong> "It is nice to meet you."</li>
+                        </ul>
+                    </div>
+                </div>
+            `,
+            prompt: "TEACHER: Start the timer. Have the student roleplay this pitch! <div class='hint-pt'>PROFESSOR: Inicie o cronômetro. Faça o aluno atuar nesse pitch!</div>"
+        },
+        {
+            type: 'concept',
+            title: "A1.01 Completed",
+            content: `
+                <div class="text-center space-y-6 mt-8">
+                    <i class="fas fa-id-badge text-8xl text-[var(--accent-success)] drop-shadow-[0_0_30px_rgba(16,185,129,0.5)] mb-6"></i>
+                    <h2 class="text-4xl font-display font-bold text-white uppercase tracking-widest">Access Granted</h2>
+                    <p class="text-xl text-gray-300 max-w-2xl mx-auto leading-relaxed">
+                        You survived the first day. You mastered the Verb To Be and Corporate Introductions.
+                        <div class="hint-pt text-center">Você sobreviveu ao primeiro dia. Dominou o Verbo To Be e apresentações.</div>
+                    </p>
+                    <p class="text-[var(--accent-primary)] font-code tracking-widest mt-8">NEXT LEVEL: THE DAILY GRIND</p>
+                </div>
+            `
+        }
+    ];
+
+    // --- SYSTEM LOGIC ---
+    let currentSlide = 0;
+    const slideContainer = document.getElementById('slide-container');
+    const progressBar = document.getElementById('progress-bar');
+    const slideCounter = document.getElementById('slide-counter');
+    const agendaList = document.getElementById('agenda-list');
+
+    function initLesson() {
+        buildLessonNavigator();
+        renderSlide();
+    }
+
+    function buildLessonNavigator() {
+        agendaList.innerHTML = '';
+        lessonData.forEach((slide, index) => {
+            let title = slide.title || "Slide " + (index + 1);
+            let el = document.createElement('div');
+            el.className = `agenda-item ${index === 0 ? 'active' : ''}`;
+            el.innerHTML = `<span class="font-code text-xs opacity-50 mr-2">${String(index + 1).padStart(2, '0')}</span> ${title}`;
+            el.onclick = () => { currentSlide = index; renderSlide(); toggleAgenda(); };
+            agendaList.appendChild(el);
+        });
+    }
+
+    function renderSlide() {
+        const slide = lessonData[currentSlide];
+        let contentHtml = '';
+
+        if (slide.type === 'title') {
+            contentHtml = `
+                <div class="slide-content text-center">
+                    <i class="fas ${slide.icon} text-6xl text-[var(--accent-primary)] mb-8 drop-shadow-[0_0_15px_rgba(14,165,233,0.4)]"></i>
+                    <h1 class="font-display text-5xl md:text-7xl font-black text-white mb-4 tracking-tight uppercase">${slide.title}</h1>
+                    <h3 class="font-code text-xl text-[var(--accent-steel)] mb-8 tracking-widest">${slide.subtitle}</h3>
+                    <p class="text-xl text-gray-400 max-w-2xl mx-auto leading-relaxed">${slide.desc}</p>
+                </div>
+            `;
+        } 
+        else if (slide.type === 'concept') {
+            contentHtml = `
+                <div class="slide-content">
+                    <h2 class="font-display text-4xl font-bold text-[var(--accent-primary)] mb-8 uppercase tracking-wide border-b border-white/10 pb-4">${slide.title}</h2>
+                    ${slide.content}
+                    ${slide.prompt ? `
+                        <div class="prompt-box">
+                            <h4 class="font-code text-[var(--accent-primary)] text-sm tracking-widest mb-2 uppercase"><i class="fas fa-comment-dots mr-2"></i> Discussion Prompt</h4>
+                            <p class="text-white text-lg font-medium">${slide.prompt}</p>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+        else if (slide.type === 'bDiscussion') {
+            const optsHtml = slide.options.map(opt => `
+                <div onclick="selectDiscussionOption(this)" class="discussion-option bg-[var(--bg-panel)] p-6 rounded-lg border border-[var(--accent-primary)]/20 hover:border-[var(--accent-primary)] transition-all cursor-pointer flex items-start gap-4 group">
+                    <div class="icon-container w-12 h-12 rounded bg-white/5 flex items-center justify-center flex-shrink-0 group-hover:bg-[var(--accent-primary)]/20 transition-colors">
+                        <i class="fas ${opt.icon} text-xl text-[var(--accent-primary)]"></i>
+                    </div>
+                    <div class="text-lg text-gray-200 flex-grow">${opt.text}</div>
+                </div>
+            `).join('');
+
+            let startersHtml = '';
+            if (slide.speakingStarters) {
+                startersHtml = `
+                    <div class="mt-6 bg-white/5 border border-white/10 p-4 rounded">
+                        <p class="text-xs font-code text-[var(--accent-primary)] uppercase tracking-widest mb-3"><i class="fas fa-comment-medical mr-2"></i> Speaking Starters</p>
+                        <div class="flex flex-col gap-2">
+                            ${slide.speakingStarters.map(s => `<p class="text-gray-300 italic border-l-2 border-[var(--accent-primary)] pl-3">"${s}"</p>`).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            contentHtml = `
+                <div class="slide-content">
+                    <p class="text-[10px] font-code text-[var(--accent-primary)] uppercase tracking-[0.3em] mb-4 bg-[var(--accent-primary)]/10 inline-block px-3 py-1 rounded border border-[var(--accent-primary)]/30">${slide.title}</p>
+                    <h2 class="text-3xl font-display font-bold text-white mb-6 leading-tight">${slide.dilemma}</h2>
+                    <div class="grid gap-4 mb-2">
+                        ${optsHtml}
+                    </div>
+                    ${startersHtml}
+                    ${slide.prompt ? `
+                        <div class="prompt-box mt-4">
+                            <h4 class="font-code text-[var(--accent-primary)] text-sm tracking-widest mb-2 uppercase"><i class="fas fa-bullhorn mr-2"></i> Open Floor</h4>
+                            <p class="text-white text-lg font-medium">${slide.prompt}</p>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+        else if (slide.type === 'bBadge') {
+            const optsHtml = slide.options.map((opt, i) => `
+                <div class="puzzle-option" onclick="selectPuzzleOption(this, ${opt.correct}, '${opt.explain.replace(/'/g, "\\'")}')">
+                    <span class="font-code text-[var(--accent-steel)] mr-4">${String.fromCharCode(65 + i)}</span>
+                    <span class="flex-grow">${opt.word}</span>
+                    <i class="fas fa-check text-[var(--accent-success)] hidden ml-4"></i>
+                    <i class="fas fa-times text-[var(--accent-danger)] hidden ml-4"></i>
+                </div>
+            `).join('');
+
+            contentHtml = `
+                <div class="slide-content">
+                    <h2 class="font-display text-4xl font-bold text-[var(--accent-primary)] mb-4 uppercase tracking-wide">${slide.title}</h2>
+                    <p class="text-gray-400 mb-8 font-inter">${slide.scenario}</p>
+                    
+                    <div class="grid md:grid-cols-2 gap-8 items-center">
+                        <div class="badge-card text-center">
+                            <div class="scanner-line" id="scanner-line"></div>
+                            <h3 class="font-display font-bold text-2xl mb-1 text-gray-800">CORPORATE ID</h3>
+                            <p class="text-xs text-gray-500 mb-6 uppercase tracking-widest border-b pb-2">Access Card</p>
+                            
+                            <div class="badge-photo"><i class="fas fa-user"></i></div>
+                            <h2 class="font-bold text-2xl text-gray-900">${slide.name}</h2>
+                            <p class="text-[var(--accent-primary)] font-bold text-sm uppercase tracking-wide mt-1">${slide.role}</p>
+                            
+                            <div class="mt-6 bg-gray-100 p-3 rounded border border-gray-200">
+                                <p class="text-sm font-medium italic text-gray-700" id="active-gap">${slide.missingText}</p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex flex-col gap-3 mb-6">
+                                ${optsHtml}
+                            </div>
+                            <div id="puzzle-feedback" class="hidden p-4 rounded text-lg font-medium border"></div>
+                        </div>
+                    </div>
+
+                    ${slide.prompt ? `
+                        <div class="prompt-box mt-8">
+                            <h4 class="font-code text-[var(--accent-primary)] text-sm tracking-widest mb-2 uppercase"><i class="fas fa-comment-dots mr-2"></i> Practice</h4>
+                            <p class="text-white text-lg font-medium">${slide.prompt}</p>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+        else if (slide.type === 'bLobby') {
+            const optsHtml = slide.options.map((opt, i) => `
+                <div class="puzzle-option" onclick="selectLobbyOption(this, ${opt.correct}, '${opt.explain.replace(/'/g, "\\'")}')">
+                    <span class="font-code text-[var(--accent-steel)] mr-4"><i class="fas fa-reply"></i></span>
+                    <span class="flex-grow">${opt.word}</span>
+                    <i class="fas fa-check text-[var(--accent-success)] hidden ml-4"></i>
+                    <i class="fas fa-times text-[var(--accent-danger)] hidden ml-4"></i>
+                </div>
+            `).join('');
+
+            contentHtml = `
+                <div class="slide-content">
+                    <h2 class="font-display text-4xl font-bold text-[var(--accent-primary)] mb-4 uppercase tracking-wide">${slide.title}</h2>
+                    <p class="text-gray-400 mb-8 font-inter">${slide.scenario}</p>
+                    
+                    <div class="w-full max-w-2xl mx-auto">
+                        <div class="chat-bubble-colleague relative">
+                            <i class="fas fa-user-circle absolute -left-12 top-4 text-3xl text-gray-500"></i>
+                            "${slide.colleague}"
+                        </div>
+
+                        <div class="flex flex-col gap-3 pl-12 mb-6">
+                            <p class="text-xs text-gray-500 uppercase tracking-widest mb-2">Select your reply:</p>
+                            ${optsHtml}
+                        </div>
+                        <div id="puzzle-feedback" class="hidden p-4 ml-12 rounded text-lg font-medium border"></div>
+                    </div>
+
+                    ${slide.prompt ? `
+                        <div class="prompt-box mt-8">
+                            <h4 class="font-code text-[var(--accent-primary)] text-sm tracking-widest mb-2 uppercase"><i class="fas fa-comment-dots mr-2"></i> Strategy Check</h4>
+                            <p class="text-white text-lg font-medium">${slide.prompt}</p>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        slideContainer.innerHTML = contentHtml;
+        
+        // Update UI
+        const pct = ((currentSlide + 1) / lessonData.length) * 100;
+        progressBar.style.width = `${pct}%`;
+        slideCounter.innerText = `${String(currentSlide + 1).padStart(2, '0')} / ${lessonData.length}`;
+
+        document.querySelectorAll('.agenda-item').forEach((el, index) => {
+            el.classList.toggle('active', index === currentSlide);
+        });
+    }
+
+    function selectDiscussionOption(element) {
+        const allOpts = element.parentElement.querySelectorAll('.discussion-option');
+        allOpts.forEach(opt => {
+            opt.classList.remove('border-[var(--accent-primary)]', 'bg-[var(--accent-primary)]/10');
+            opt.querySelector('.icon-container').classList.remove('bg-[var(--accent-primary)]/20');
+        });
+        element.classList.add('border-[var(--accent-primary)]', 'bg-[var(--accent-primary)]/10');
+        element.querySelector('.icon-container').classList.add('bg-[var(--accent-primary)]/20');
+    }
+
+    function selectPuzzleOption(element, isCorrect, explanation) {
+        const allOpts = element.parentElement.querySelectorAll('.puzzle-option');
+        allOpts.forEach(opt => {
+            opt.classList.remove('selected', 'correct', 'wrong');
+            opt.querySelector('.fa-check').classList.add('hidden');
+            opt.querySelector('.fa-times').classList.add('hidden');
+        });
+
+        element.classList.add('selected');
+        const gapText = document.getElementById('active-gap');
+        const feedback = document.getElementById('puzzle-feedback');
+        
+        const word = element.querySelector('.flex-grow').innerText;
+        const originalText = lessonData[currentSlide].missingText;
+        gapText.innerHTML = originalText.replace('___', `<span style="color: var(--accent-primary); font-weight: bold;">${word}</span>`);
+
+        feedback.classList.remove('hidden', 'bg-[var(--accent-success)]/10', 'border-[var(--accent-success)]', 'text-[var(--accent-success)]', 'bg-[var(--accent-danger)]/10', 'border-[var(--accent-danger)]', 'text-[var(--accent-danger)]');
+
+        if (isCorrect) {
+            element.classList.add('correct');
+            element.querySelector('.fa-check').classList.remove('hidden');
+            document.getElementById('scanner-line').style.display = 'block';
+            gapText.innerHTML = originalText.replace('___', `<span style="color: var(--accent-success); font-weight: bold;">${word}</span>`);
+            feedback.innerHTML = `<i class="fas fa-check-circle mr-2"></i> ${explanation}`;
+            feedback.classList.add('bg-[var(--accent-success)]/10', 'border-[var(--accent-success)]', 'text-[var(--accent-success)]');
+            setTimeout(() => { document.getElementById('scanner-line').style.display = 'none'; }, 2000);
+        } else {
+            element.classList.add('wrong');
+            element.querySelector('.fa-times').classList.remove('hidden');
+            gapText.innerHTML = originalText.replace('___', `<span style="color: var(--accent-danger); font-weight: bold;">${word}</span>`);
+            feedback.innerHTML = `<i class="fas fa-exclamation-circle mr-2"></i> ${explanation}`;
+            feedback.classList.add('bg-[var(--accent-danger)]/10', 'border-[var(--accent-danger)]', 'text-[var(--accent-danger)]');
+        }
+    }
+
+    function selectLobbyOption(element, isCorrect, explanation) {
+        const allOpts = element.parentElement.querySelectorAll('.puzzle-option');
+        allOpts.forEach(opt => {
+            opt.classList.remove('selected', 'correct', 'wrong');
+            opt.querySelector('.fa-check').classList.add('hidden');
+            opt.querySelector('.fa-times').classList.add('hidden');
+        });
+
+        element.classList.add('selected');
+        const feedback = document.getElementById('puzzle-feedback');
+        feedback.classList.remove('hidden', 'bg-[var(--accent-success)]/10', 'border-[var(--accent-success)]', 'text-[var(--accent-success)]', 'bg-[var(--accent-danger)]/10', 'border-[var(--accent-danger)]', 'text-[var(--accent-danger)]');
+
+        if (isCorrect) {
+            element.classList.add('correct');
+            element.querySelector('.fa-check').classList.remove('hidden');
+            feedback.innerHTML = `<i class="fas fa-check-circle mr-2"></i> ${explanation}`;
+            feedback.classList.add('bg-[var(--accent-success)]/10', 'border-[var(--accent-success)]', 'text-[var(--accent-success)]');
+        } else {
+            element.classList.add('wrong');
+            element.querySelector('.fa-times').classList.remove('hidden');
+            feedback.innerHTML = `<i class="fas fa-exclamation-circle mr-2"></i> ${explanation}`;
+            feedback.classList.add('bg-[var(--accent-danger)]/10', 'border-[var(--accent-danger)]', 'text-[var(--accent-danger)]');
+        }
+    }
+
+    function nextSlide() {
+        if (currentSlide < lessonData.length - 1) { currentSlide++; renderSlide(); }
+    }
+    function prevSlide() {
+        if (currentSlide > 0) { currentSlide--; renderSlide(); }
+    }
+    
+    // Tools
+    function toggleAgenda() { document.getElementById('agenda-drawer').classList.toggle('open'); }
+    function toggleFullscreen() {
+        const docEl = document.documentElement;
+        if (!document.fullscreenElement) { 
+            docEl.requestFullscreen().catch(err => console.log(err)); 
+        } else { 
+            document.exitFullscreen(); 
+        }
+    }
+
+    // Translation Support (The Core Toggle)
+    function toggleTranslation() {
+        document.body.classList.toggle('show-translations');
+        const btn = document.getElementById('translate-btn');
+        if(document.body.classList.contains('show-translations')){
+            btn.classList.add('bg-sky-500');
+            btn.classList.remove('bg-[var(--accent-primary)]');
+        } else {
+            btn.classList.remove('bg-sky-500');
+            btn.classList.add('bg-[var(--accent-primary)]');
+        }
+    }
+
+    // Text-Whiteboard Logic
+    let isBoardActive = false;
+    let isEraserMode = false;
+    const wbLayer = document.getElementById('whiteboard-layer');
+    const wbToolbar = document.getElementById('wb-toolbar');
+
+    function toggleBoard() {
+        isBoardActive = !isBoardActive;
+        if (isBoardActive) {
+            wbLayer.style.pointerEvents = 'auto';
+            wbToolbar.style.display = 'flex';
+            wbLayer.style.background = 'rgba(0,0,0,0.1)';
+        } else {
+            wbLayer.style.pointerEvents = 'none';
+            wbToolbar.style.display = 'none';
+            wbLayer.style.background = 'transparent';
+            isEraserMode = false;
+            document.getElementById('wb-eraser-btn').classList.remove('active');
+            updateEraserCursor();
+        }
+    }
+
+    function setWbColor(color, btn) {
+        document.documentElement.style.setProperty('--wb-color', color);
+        isEraserMode = false;
+        updateEraserCursor();
+        document.querySelectorAll('.wb-tool-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    function toggleWbEraser(btn) {
+        isEraserMode = !isEraserMode;
+        if(isEraserMode) {
+            document.querySelectorAll('.wb-tool-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        } else {
+            btn.classList.remove('active');
+        }
+        updateEraserCursor();
+    }
+
+    function updateEraserCursor() {
+        const texts = document.querySelectorAll('.wb-text');
+        texts.forEach(t => {
+            if(isEraserMode) t.classList.add('eraser-mode');
+            else t.classList.remove('eraser-mode');
+        });
+    }
+
+    function clearWhiteboard() {
+        wbLayer.innerHTML = '';
+    }
+
+    function handleWbClick(e) {
+        if (!isBoardActive) return;
+        if (e.target.classList.contains('wb-text') && isEraserMode) {
+            e.target.remove();
+            return;
+        }
+        if (e.target !== wbLayer) return;
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'wb-input';
+        input.style.left = e.clientX + 'px';
+        input.style.top = e.clientY + 'px';
+        
+        wbLayer.appendChild(input);
+        input.focus();
+
+        input.addEventListener('blur', function() {
+            if (this.value.trim() !== '') {
+                const text = document.createElement('div');
+                text.className = 'wb-text';
+                if(isEraserMode) text.classList.add('eraser-mode');
+                text.style.left = this.style.left;
+                text.style.top = this.style.top;
+                text.innerText = this.value;
+                
+                text.addEventListener('mousedown', function(e) {
+                    if(!isEraserMode) {
+                        let shiftX = e.clientX - text.getBoundingClientRect().left;
+                        let shiftY = e.clientY - text.getBoundingClientRect().top;
+                        function moveAt(pageX, pageY) {
+                            text.style.left = pageX - shiftX + 'px';
+                            text.style.top = pageY - shiftY + 'px';
+                        }
+                        function onMouseMove(event) { moveAt(event.pageX, event.pageY); }
+                        document.addEventListener('mousemove', onMouseMove);
+                        text.onmouseup = function() {
+                            document.removeEventListener('mousemove', onMouseMove);
+                            text.onmouseup = null;
+                        };
+                    }
+                });
+                text.ondragstart = function() { return false; };
+                wbLayer.appendChild(text);
+            }
+            this.remove();
+        });
+
+        input.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') this.blur();
+        });
+    }
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' && !isBoardActive) nextSlide();
+        if (e.key === 'ArrowLeft' && !isBoardActive) prevSlide();
+    });
+
+    // Start
+    window.onload = initLesson;
+</script>
+</body>
+</html>
